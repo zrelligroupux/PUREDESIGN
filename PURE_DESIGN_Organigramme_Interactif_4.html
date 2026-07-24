@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pure Design — Organigramme interactif</title>
+<style>
+  :root{
+    --navy:#16223d;--navy2:#1f3a5f;--ink:#1a2233;--mut:#5b6675;--line:#cfd8e3;--bg:#eef2f7;--paper:#fff;
+    --run:#1d5fa0;--build:#c0560d;--trans:#5b3d97;--orch:#1f8a5b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.4}
+  .wrap{max-width:1440px;margin:0 auto;padding:20px 18px 60px}
+  header.top{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-radius:14px;padding:16px 22px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+  header.top h1{margin:0;font-size:19px;font-weight:800}
+  header.top .sub{margin:3px 0 0;opacity:.85;font-size:12px}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{background:#fff;color:var(--navy);border:none;border-radius:9px;padding:8px 13px;font-size:12.5px;font-weight:700;cursor:pointer;box-shadow:0 2px 5px rgba(0,0,0,.12)}
+  .btn:hover{background:#f0f4f9}
+  .btn.ghost{background:rgba(255,255,255,.14);color:#fff}.btn.ghost:hover{background:rgba(255,255,255,.24)}
+
+  .lead{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+  .lcard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-align:center;border-top:5px solid var(--navy)}
+  .lcard b{font-size:14.5px;color:var(--navy)}.lcard small{display:block;color:var(--mut);font-size:11px;margin-top:2px;font-weight:600}
+  .lcard.malek{border-top-color:var(--trans)}.lcard.malek b{color:var(--trans)}
+  .lcard.ops{border-top-color:var(--orch)}.lcard.ops b{color:var(--orch)}
+
+  .palette{margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:13px;padding:12px 14px}
+  .palette .pt{font-size:12px;font-weight:800;color:var(--navy);text-transform:uppercase;letter-spacing:.04em;margin-bottom:9px}
+  .palette .pt span{font-weight:600;text-transform:none;letter-spacing:0;color:var(--mut)}
+  .roster{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+  .divv{width:1px;height:30px;background:var(--line);margin:0 4px}
+
+  .legend{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;font-size:11px}
+  .lg{display:inline-flex;align-items:center;gap:5px;color:#fff;font-weight:700;padding:3px 9px;border-radius:20px;font-size:11px}
+
+  .totbar{margin:18px 0 8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--mut)}
+  .totbar .tot{font-weight:800;font-size:14px;color:var(--navy);background:#fff;border:1px solid var(--line);border-radius:9px;padding:5px 12px}
+  .totbar .tot.bad{color:#b3271b;border-color:#e6a9a0;background:#fdeeeb}
+  .totbar .tot.ok{color:#166a45;border-color:#bfe6d1;background:#eef9f2}
+
+  .seclabel{margin:16px 2px 8px;font-weight:800;color:var(--navy);font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;display:flex;align-items:center;gap:9px}
+  .seclabel .n{width:20px;height:20px;border-radius:50%;color:#fff;display:grid;place-items:center;font-size:11px}
+  .seclabel.pods .n{background:var(--run)} .seclabel.tr .n{background:var(--trans)}
+
+  .board{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .zone{background:#fff;border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;min-height:120px;overflow:hidden}
+  .zone.trans{border:2px dashed #c3b2e2}
+  .zone.blank{border:2px dashed #c9d2dd;background:#fbfcfe}
+  .zone .zh{padding:8px 11px;font-size:12.5px;font-weight:800;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:6px}
+  .zone.run .zh{background:var(--run)} .zone.build .zh{background:var(--build)} .zone.trans .zh{background:var(--trans)} .zone.blank .zh{background:#7a8798}
+  .ztitle{flex:1;min-width:20px;max-width:80%;outline:none;border:none;background:transparent;color:#fff;font-weight:800;font-size:12.5px;font-family:inherit;border-radius:5px;padding:2px 6px;cursor:text}
+  .ztitle::placeholder{color:rgba(255,255,255,.72);font-weight:600}
+  .ztitle:hover{background:rgba(255,255,255,.14)}
+  .ztitle:focus{background:rgba(255,255,255,.28)}
+  .zone .zh .pct{display:flex;align-items:center;gap:2px;background:rgba(255,255,255,.22);border-radius:7px;padding:2px 5px}
+  .zone .zh .pct input{width:36px;border:none;background:transparent;color:#fff;font-weight:800;font-size:12.5px;text-align:right;outline:none}
+  .zone .zh .pct span{font-size:11px;opacity:.9}
+  .drop{flex:1;padding:9px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;min-height:64px;transition:background .12s}
+  .drop.over{background:#e7f0fb;outline:2px dashed #8fb4e0;outline-offset:-4px}
+  .drop .ph{font-size:10.5px;color:#9aa4b1;font-style:italic}
+
+  .chip{position:relative;display:inline-flex;flex-direction:column;gap:0;color:#fff;border-radius:9px;padding:5px 22px 5px 10px;cursor:grab;user-select:none;font-size:12px;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+  .chip.norem{padding-right:10px}
+  .chip:active{cursor:grabbing}.chip.dragging{opacity:.45}
+  .chip b{font-weight:800;line-height:1.15;font-size:12px}
+  .chip small{font-size:9.5px;opacity:.92;font-weight:600}
+  .chip .cx{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:15px;height:15px;border-radius:50%;background:rgba(255,255,255,.28);color:#fff;font-size:12px;line-height:15px;text-align:center;cursor:pointer;font-weight:800}
+  .chip .cx:hover{background:rgba(0,0,0,.28)}
+
+  .m-contenu{background:#2563eb}.m-pm{background:#1e3a8a}.m-video{background:#0891b2}
+  .m-design{background:#7c3aed}.m-rp{background:#ea580c}.m-media{background:#dc2626}.m-dev{background:#15803d}
+  .m-recrue{background:#64748b;border:2px dashed rgba(255,255,255,.75)}
+
+  footer{margin-top:22px;font-size:11px;color:#8794a5;text-align:center}
+  @media(max-width:1050px){.board,.lead{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:640px){.board,.lead{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <h1>Organigramme interactif — Pure Design</h1>
+      <p class="sub">Tire un nom vers une ou plusieurs zones (doublons autorisés). ✕ pour retirer. Clique un titre de pod pour le renommer. Édite les % (total 100%).</p>
+    </div>
+    <div class="toolbar">
+      <button class="btn ghost" onclick="resetBoard()">↺ Réinitialiser</button>
+      <button class="btn" onclick="exportJSON()">⬇ Exporter</button>
+      <button class="btn" onclick="document.getElementById('imp').click()">⬆ Importer</button>
+      <input id="imp" type="file" accept="application/json" style="display:none" onchange="importJSON(event)">
+      <button class="btn" onclick="window.print()">🖨 Imprimer</button>
+    </div>
+  </header>
+
+  <div class="lead">
+    <div class="lcard"><b>Yassine Zrelli</b><small>Directeur Général — Agence</small></div>
+    <div class="lcard malek"><b>Malek</b><small>Brand &amp; Creative Manager · transversale (RUN + Build)</small></div>
+    <div class="lcard ops"><b>Inès</b><small>Orchestration — Ops / RH</small></div>
+  </div>
+
+  <div class="palette">
+    <div class="pt">Équipe <span>— glisse un nom dans une ou plusieurs zones ; « À recruter » sert à marquer un poste à pourvoir</span></div>
+    <div class="roster" id="roster"></div>
+    <div class="legend" id="legend"></div>
+  </div>
+
+  <div class="totbar">
+    <span>Total charge (Pods + Build) :</span>
+    <span class="tot" id="totbox">100%</span>
+    <span>— doit faire 100%. Les pôles transversaux servent tous les pods (pas de % propre).</span>
+  </div>
+
+  <div class="seclabel pods"><span class="n">1</span> Pods — marques &amp; Build</div>
+  <div class="board" id="boardPods"></div>
+
+  <div class="seclabel tr"><span class="n">2</span> Pôles transversaux — au service de tous les pods</div>
+  <div class="board" id="boardTrans"></div>
+
+  <footer>Pure Design — organigramme interactif · v3</footer>
+</div>
+
+<script>
+const PEOPLE = [
+  {id:'imenS', name:'Imen Selmane', role:'Contenu · RP · CM', m:'contenu'},
+  {id:'senda', name:'Senda', role:'Contenu · SEO', m:'contenu'},
+  {id:'yosra', name:'Yosra', role:'Contenu · Chef projet', m:'pm'},
+  {id:'wiem', name:'Wiem', role:'Contenu', m:'contenu'},
+  {id:'samar', name:'Samar', role:'Contenu scientifique', m:'contenu'},
+  {id:'ouma', name:'Oumayma', role:'Contenu · QA', m:'contenu'},
+  {id:'imenG', name:'Imen Ghali', role:'Contenu', m:'contenu'},
+  {id:'maryem', name:'Maryem', role:'Contenu (junior)', m:'contenu'},
+  {id:'aziz', name:'Aziz', role:'Relations publiques', m:'rp'},
+  {id:'sahbi', name:'Sahbi', role:'Chef de projet', m:'pm'},
+  {id:'ameni', name:'Ameni', role:'Dev web · Contenu', m:'dev'},
+  {id:'dali', name:'Dali', role:'DA · Vidéo · Copy', m:'video'},
+  {id:'othmen', name:'Othmen', role:'Vidéaste', m:'video'},
+  {id:'ala', name:'Ala', role:'Vidéaste · Photo', m:'video'},
+  {id:'abdou', name:'Abdou', role:'Vidéaste terrain', m:'video'},
+  {id:'souhail', name:'Souhail', role:'Graphiste', m:'design'},
+  {id:'najem', name:'Najem', role:'Graphiste · Motion', m:'design'},
+  {id:'hamza', name:'Hamza', role:'Graphiste (junior)', m:'design'},
+  {id:'hasni', name:'Hasni', role:'Media buyer · Dev · Ventures', m:'media'},
+];
+const RECRUE = {id:'recrue', name:'À recruter', role:'poste à pourvoir', m:'recrue'};
+function resolveP(token){ return token.indexOf('recrue')===0 ? RECRUE : PEOPLE.find(p=>p.id===token); }
+
+const FUNCS = [
+  {m:'contenu',label:'Contenu'},{m:'pm',label:'Chef de projet'},{m:'video',label:'Vidéo'},
+  {m:'design',label:'Design'},{m:'rp',label:'RP'},{m:'media',label:'Media / Perf'},{m:'dev',label:'Dev / Web'},{m:'recrue',label:'À recruter'}
+];
+
+const ZONES_PODS = [
+  {id:'bg', label:'Brazilian Glow', kind:'run', pct:35},
+  {id:'rio', label:'Rio Caviar', kind:'run', pct:25},
+  {id:'crepes', label:'Crepes Factory', kind:'run', pct:15},
+  {id:'method', label:'Method + Must Have', kind:'run', pct:10},
+  {id:'formen', label:'BG For Men', kind:'run', pct:8},
+  {id:'clients', label:'Nouveaux clients', kind:'run', pct:2},
+  {id:'build', label:'Pod Build — Ventures', kind:'build', pct:5},
+];
+const ZONES_TRANS = [
+  {id:'studio', label:'Pôle Studio (vidéo + DA)', kind:'trans', pct:null},
+  {id:'web', label:'Pôle Web · Dev · Media', kind:'trans', pct:null},
+  {id:'blank1', label:'À renseigner si besoin', kind:'blank', pct:null},
+  {id:'blank2', label:'À renseigner si besoin', kind:'blank', pct:null},
+];
+const ALLZONES = [...ZONES_PODS, ...ZONES_TRANS];
+
+const DEFAULT = {
+  bg:['imenS','senda','yosra','wiem','aziz','souhail'],
+  rio:['sahbi','imenG','samar','ouma','maryem','najem','aziz'],
+  crepes:['ameni','imenG','abdou','aziz'],
+  method:['wiem','ouma','aziz'],
+  formen:['aziz','dali','ala'],
+  clients:[],
+  build:['hasni','ameni'],
+  studio:['dali','othmen','ala','abdou','hamza'],
+  web:['hasni','ameni','senda'],
+  blank1:[], blank2:[]
+};
+const DEFAULT_PCT = {bg:35,rio:25,crepes:15,method:10,formen:8,clients:2,build:5};
+function defNames(){ const n={}; ALLZONES.forEach(z=>n[z.id]=z.label); return n; }
+
+let placement = clone(DEFAULT);
+let pcts = Object.assign({}, DEFAULT_PCT);
+let zNames = defNames();
+let recrueCounter = 0;
+function clone(o){return JSON.parse(JSON.stringify(o));}
+
+function chipHTML(p, zone, token){
+  const rem = zone ? `<span class="cx" title="retirer" onclick="removeChip('${zone}','${token}',event)">×</span>` : '';
+  const cls = zone ? '' : 'norem';
+  const dragId = zone ? '' : `data-id="${p.id}"`;
+  return `<div class="chip ${cls} m-${p.m}" draggable="${zone?'false':'true'}" ${dragId}><b>${p.name}</b><small>${p.role}</small>${rem}</div>`;
+}
+function renderRoster(){
+  let html = PEOPLE.map(p=>chipHTML(p,null)).join('');
+  html += `<span class="divv"></span>` + chipHTML(RECRUE,null);
+  document.getElementById('roster').innerHTML = html;
+  document.getElementById('legend').innerHTML = FUNCS.map(f=>`<span class="lg m-${f.m}">${f.label}</span>`).join('');
+  wireDrag();
+}
+function renderBoards(){ fillBoard('boardPods',ZONES_PODS); fillBoard('boardTrans',ZONES_TRANS); wireDnD(); updateTotal(); }
+function fillBoard(elId, zones){
+  const board=document.getElementById(elId); board.innerHTML='';
+  zones.forEach(z=>{
+    const zEl=document.createElement('div'); zEl.className='zone '+z.kind;
+    const pctHTML = z.pct!==null
+      ? `<span class="pct"><input type="number" min="0" max="100" value="${pcts[z.id]??0}" data-zone="${z.id}" oninput="onPct(this)"><span>%</span></span>`
+      : `<span style="font-size:10px;opacity:.9">transversal</span>`;
+    const tokens = placement[z.id]||[];
+    const chips = tokens.length
+      ? tokens.map(tk=>chipHTML(resolveP(tk), z.id, tk)).join('')
+      : (z.kind==='blank' ? `<span class="ph">glisse ici si besoin…</span>` : '');
+    const tval=(zNames[z.id]||'').replace(/"/g,'&quot;');
+    zEl.innerHTML=`<div class="zh"><input class="ztitle" type="text" value="${tval}" placeholder="nommer ce bloc…" data-zone="${z.id}" oninput="onName(this)">${pctHTML}</div><div class="drop" data-zone="${z.id}">${chips}</div>`;
+    board.appendChild(zEl);
+  });
+}
+function wireDrag(){
+  document.querySelectorAll('.roster .chip').forEach(ch=>{
+    ch.addEventListener('dragstart', e=>{e.dataTransfer.setData('text/plain', ch.dataset.id); ch.classList.add('dragging');});
+    ch.addEventListener('dragend', ()=>ch.classList.remove('dragging'));
+  });
+}
+function wireDnD(){
+  document.querySelectorAll('.drop').forEach(dz=>{
+    dz.addEventListener('dragover', e=>{e.preventDefault(); dz.classList.add('over');});
+    dz.addEventListener('dragleave', ()=>dz.classList.remove('over'));
+    dz.addEventListener('drop', e=>{
+      e.preventDefault(); dz.classList.remove('over');
+      const id=e.dataTransfer.getData('text/plain'); const target=dz.dataset.zone;
+      if(!placement[target]) placement[target]=[];
+      if(id==='recrue'){ placement[target].push('recrue#'+(++recrueCounter)); }
+      else if(!placement[target].includes(id)){ placement[target].push(id); }
+      renderBoards();
+    });
+  });
+}
+function removeChip(zone,token,ev){ ev.stopPropagation(); placement[zone]=(placement[zone]||[]).filter(x=>x!==token); renderBoards(); }
+function onName(el){ zNames[el.dataset.zone]=el.value.trim(); }
+function onPct(inp){ pcts[inp.dataset.zone]=Number(inp.value)||0; updateTotal(); }
+function updateTotal(){ let t=0; for(const k in pcts){t+=Number(pcts[k])||0;} const b=document.getElementById('totbox'); b.textContent=t+'%'; b.className='tot '+(t===100?'ok':'bad'); }
+
+function resetBoard(){ placement=clone(DEFAULT); pcts=Object.assign({},DEFAULT_PCT); zNames=defNames(); recrueCounter=0; renderBoards(); }
+function exportJSON(){
+  const blob=new Blob([JSON.stringify({placement,pcts,zNames},null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='pure_design_organigramme.json'; a.click();
+}
+function importJSON(ev){
+  const file=ev.target.files[0]; if(!file) return; const rd=new FileReader();
+  rd.onload=()=>{ try{ const d=JSON.parse(rd.result);
+      if(d.placement) placement=d.placement; if(d.pcts) pcts=d.pcts; if(d.zNames) zNames=Object.assign(defNames(),d.zNames);
+      ALLZONES.forEach(z=>{ if(!placement[z.id]) placement[z.id]=[]; });
+      // recompute recrue counter to avoid collisions
+      let mx=0; for(const z in placement){ (placement[z]||[]).forEach(t=>{ const m=/recrue#(\d+)/.exec(t); if(m) mx=Math.max(mx,+m[1]); }); }
+      recrueCounter=mx;
+      renderBoards();
+    }catch(e){ alert('Fichier illisible.'); } };
+  rd.readAsText(file); ev.target.value='';
+}
+
+renderRoster(); renderBoards();
+</script>
+</body>
+</html>
